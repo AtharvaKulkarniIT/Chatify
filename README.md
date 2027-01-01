@@ -1,142 +1,62 @@
 # Chatify
 
-Chatify is a real-time chat application built using React.js for the frontend and Node.js, Express.js with Socket.IO for the backend server, allowing users to engage in instant messaging.
+Chatify is a real-time chat application built with React, Node.js, and Socket.IO.
 
-## Project Structure
+## Project structure
 
-The project is structured into two main folders:
+```text
+frontend/   React chat client
+server/     Socket.IO server and account API
+```
 
-- **frontend:** Contains the React application for the user interface.
-- **server:** Contains the Node.js server implementing Socket.IO for real-time messaging.
+## Run locally
 
-## Features
+Use Node.js 20.19 or newer and run MongoDB locally, or configure a MongoDB deployment. Copy `server/.env.example` to `server/.env`, set `SESSION_SECRET` to a fresh 32-byte-or-longer random value, and set `MONGODB_URI` to your database URI. Never commit `.env` or share production secrets.
 
-- **Real-time Messaging:** Instantly send and receive messages.
-- **Multi-User Chat :** Multiple users can login and chat.
-- **Responsive Design:** Works seamlessly across devices.
-- **LAN Hosting:** Connect and chat with others on the same network.
-- **End-to-End Encryption:** Messages are encrypted using an RSA + AES-CBC hybrid scheme, making traffic unreadable in transit.
+Generate a session secret with:
 
-## Technologies Used
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
 
-- **Frontend:**
-  - React.js
-  - CSS3
+In separate terminals:
 
-- **Backend:**
-  - Node.js
-  - Express.js
-  - Socket.IO
-  - node-forge (AES + RSA encryption)
-## Installation
+```sh
+cd server
+npm ci
+npm start
+```
 
-To run this project locally, follow these steps:
+```sh
+cd frontend
+npm ci
+npm start
+```
 
-1. **Clone the repository:**
+Open <http://localhost:3001> to register an account or log in. Usernames are 3–24 letters, numbers, or underscores; passwords must be 12–128 characters. Open a second browser profile or private window to sign in as another account. Sessions are stored in MongoDB; the server authenticates each socket and derives the displayed sender from the signed-in account, not a URL or message field. In production, serve the frontend and proxy `/api` and `/socket.io` to the Node server on the same origin, over HTTPS.
 
-   ```bash
-   git clone https://github.com/AtharvaKulkarniIT/Chatify.git
-   ```
+To validate the frontend:
 
-2. **Navigate to the frontend directory:**
+```sh
+cd frontend
+npm test -- --watchAll=false
+npm run build
+```
 
-   ```bash
-   cd Chatify/frontend
-   ```
+The backend is syntax-checked, its password validation/hashing helpers are unit-tested, and CI runs registration, authenticated socket messaging, sender-spoofing, and logout checks against an isolated MongoDB service.
 
-3. **Install frontend dependencies:**
+GitHub Actions runs frontend tests/builds and audits production dependencies, plus server tests and dependency audits, on every branch push and pull request. CodeQL scans JavaScript weekly and on every branch push and pull request. Dependabot checks npm dependencies and GitHub Actions weekly; patch and minor Dependabot pull requests targeting `main` are eligible for squash auto-merge after required checks pass.
 
-   ```bash
-   npm install
-   ```
+For auto-merge, enable **Allow auto-merge** in repository settings and protect `main` by requiring the `CI / frontend` and `CI / server` checks. Without those required checks, GitHub can merge an auto-merge-enabled pull request before CI has completed.
 
-4. **Navigate to the server directory:**
+Automatic Copilot pull-request reviews must be enabled in Copilot code review settings and require an eligible Copilot plan. They cannot be activated by a repository workflow on the free plan. See [GitHub's Copilot review setup](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-code-review).
 
-   ```bash
-   cd ../server
-   ```
+Create React App 5 is deprecated. Its remaining dependency advisories are in the development/build toolchain; production dependencies and the server audit cleanly. Clearing the build-tool advisories requires migrating from Create React App rather than forcing incompatible dependency overrides.
 
-5. **Install server dependencies:**
+## Encryption notice
 
-   ```bash
-   npm install
-   ```
-
-## Running the Application
-
-To start the frontend and backend servers:
-
-### Frontend
-
-1. **Open a new terminal and navigate to the frontend directory:**
-
-   ```bash
-   cd Chatify/frontend
-   ```
-
-2. **Start the frontend server:**
-
-   ```bash
-   npm start
-   ```
-
-3. **Open your browser and navigate to:**
-
-   ```
-   http://localhost:3001
-   ```
-
-   Open at least two tabs to simulate a chat room environment.
-
-### Backend
-
-1. **Open another terminal and navigate to the server directory:**
-
-   ```bash
-   cd Chatify/server
-   ```
-
-2. **Start the backend server:**
-
-   ```bash
-   npm start
-   ```
-
-## Usage
-
-- Enter your unique username in each tab and start chatting.
-- Messages are displayed in real-time with different styles for your messages and others'.
-
-## Encryption
-
-This branch implements end-to-end encryption using a RSA + AES-CBC hybrid scheme:
-
-- On connection, the server shares its RSA public key with each client
-- Each client generates a random AES key, encrypts it with the server's public key, and sends it back
-- All chat messages are encrypted with AES before being sent and decrypted on arrival
-- The server never processes plaintext messages
-
-## Encryption Checker
-
-A standalone browser-based tool is included at `encryption-checker.html`. Open it in any browser, enter your server IP and port, and send a message in the chat app to audit whether traffic is encrypted or plaintext. No installation required.
-
-
-## UI
-**Login**
-![Login](https://drive.google.com/uc?export=download&id=1Xd7gjzFwpSlG8mLaDZwegbdEejXtB1s3)
-<br/><br/>
-**Chat page**
-![Real-time chat](https://drive.google.com/uc?export=download&id=1EtxAVmU6Wn3b0EMuTosbbWfnFLSSZgVG)
-
-## Contributing
-
-Contributions are welcome! Fork the repository and submit a pull request for any features or fixes.
+The app encrypts messages between clients and the server using an RSA/AES handshake, but the server decrypts each message before re-encrypting it for recipients. This is **not end-to-end encryption**: the server can read message contents. The handshake also does not authenticate the server. Do not use this implementation to protect sensitive messages; production deployments also need HTTPS/WSS.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgements
-
-- [AtharvaKulkarniIT](https://github.com/AtharvaKulkarniIT) — original author
-- [jayyant](https://github.com/jayyant) & [ismail](https://github.com/iSmiledAgain) — LAN hosting, end-to-end encryption, encryption checker tool
+MIT. See [LICENSE](LICENSE).

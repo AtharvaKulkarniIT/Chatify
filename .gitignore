@@ -1,0 +1,6 @@
+node_modules/
+frontend/build/
+**/.env*
+!**/.env.example
+.DS_Store
+Thumbs.db
