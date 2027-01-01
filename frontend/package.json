@@ -5,7 +5,7 @@
   "dependencies": {
     "node-forge": "^1.4.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react-dom": "^19.3.1",
     "react-icons": "^5.2.1",
     "react-router": "^7.18.8",
     "socket.io-client": "^4.7.5"
